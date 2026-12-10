@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Excellence Digital Hub offers typing, document formatting, CV writing, graphic design, posters, invitations, PowerPoint presentations and educational materials.">
+<title>Excellence Digital Hub | Your Digital Partner for Excellence</title>
+<style>
+:root{--navy:#071d59;--blue:#0758c9;--yellow:#ffd21a;--pale:#f4f7ff;--ink:#14213d;--muted:#5b6780}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);line-height:1.6;background:#fff}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:10;box-shadow:0 3px 14px #00143c30}
+.nav{max-width:1150px;margin:auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-weight:900;font-size:1.12rem;letter-spacing:.3px}.brand span{color:var(--yellow)}
+nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;font-size:.92rem;font-weight:700}nav a:hover{color:var(--yellow)}
+.hero{background:linear-gradient(120deg,#06194e 0%,#0758c9 68%,#0b70dc 100%);color:#fff;padding:76px 22px 70px}
+.hero-inner{max-width:1150px;margin:auto;display:grid;grid-template-columns:1.2fr .8fr;gap:38px;align-items:center}
+.kicker{display:inline-block;background:var(--yellow);color:#091b50;font-weight:900;padding:6px 13px;border-radius:30px;font-size:.82rem}
+h1{font-size:clamp(2.4rem,5vw,4.5rem);line-height:1.04;margin:17px 0}.hero p{font-size:1.15rem;max-width:650px;color:#eaf1ff}
+.hero-card{background:#fff;color:var(--navy);padding:24px;border-radius:22px;box-shadow:0 18px 40px #00123c55}
+.hero-card h3{margin:0 0 8px;font-size:1.3rem}.hero-card p{color:var(--muted);font-size:.98rem;margin:0 0 16px}
+.btn{display:inline-block;background:var(--yellow);color:#081a50;text-decoration:none;border:0;border-radius:30px;padding:12px 20px;font-weight:900;cursor:pointer}
+.btn.blue{background:var(--blue);color:#fff}.btn.outline{background:transparent;color:#fff;border:2px solid #fff;margin-left:8px}
+section{padding:66px 22px}.wrap{max-width:1150px;margin:auto}.section-title{text-align:center;margin:0 auto 12px;color:var(--navy);font-size:2.1rem}.section-intro{text-align:center;color:var(--muted);max-width:720px;margin:0 auto 34px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border:1px solid #e4eaf7;border-radius:17px;padding:22px;box-shadow:0 8px 24px #102a5b0b}
+.icon{width:46px;height:46px;border-radius:13px;background:#eaf1ff;display:grid;place-items:center;font-size:1.45rem;margin-bottom:12px}
+.card h3{margin:0 0 6px;color:var(--navy)}.card p{margin:0;color:var(--muted);font-size:.95rem}
+.soft{background:var(--pale)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 8px 25px #102a5b0b}
+th{background:var(--yellow);color:#101d42;text-align:left}th,td{padding:14px 18px;border-bottom:1px solid #e7ecf5}td:last-child{font-weight:800;color:var(--blue);white-space:nowrap}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}.about-box{background:var(--navy);color:#fff;border-radius:20px;padding:28px}.about-box strong{color:var(--yellow)}
+.order{display:grid;grid-template-columns:1fr .8fr;gap:28px;align-items:start}
+form{background:#fff;border:1px solid #e1e8f5;padding:25px;border-radius:18px;box-shadow:0 8px 24px #102a5b0b}
+label{display:block;font-weight:700;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e7;border-radius:9px;font:inherit;background:#fff}
+textarea{min-height:110px;resize:vertical}.hint{font-size:.85rem;color:var(--muted)}
+.contact-panel{background:var(--navy);color:#fff;padding:27px;border-radius:18px}.contact-panel h3{color:var(--yellow);margin-top:0}.contact-panel a{color:var(--yellow);font-weight:800}
+footer{background:#06143d;color:#dce6ff;padding:28px 22px;text-align:center}footer strong{color:var(--yellow)}
+.notice{background:#fff7d6;border-left:4px solid var(--yellow);padding:12px 14px;border-radius:8px;color:#4d4215;font-size:.9rem;margin-top:12px}\n.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.action-row .btn{margin:0}.btn.green{background:#168447;color:#fff}.btn.gray{background:#e8edf6;color:#14213d}\n.payment-box{background:#f4f7ff;border:1px solid #dce5f5;padding:16px;border-radius:12px;margin-top:16px}.payment-box h3{margin:0 0 6px;color:var(--navy)}
+.admin-panel{display:none;background:#fff;border:1px solid #dce5f5;border-radius:18px;padding:22px;box-shadow:0 8px 24px #102a5b0b}
+.admin-panel.open{display:block}.admin-tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.admin-table-wrap{overflow-x:auto}.admin-table{min-width:900px}.admin-table th{background:var(--navy);color:#fff}
+.admin-table select,.admin-table input{min-width:120px;padding:8px}.admin-table button{padding:8px 12px}
+.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}
+.tracker-card{max-width:850px;margin:25px auto 0;background:#fff;border:1px solid #dce5f5;border-radius:18px;padding:24px;box-shadow:0 8px 24px #102a5b0b}
+.tracker-form{display:flex;gap:10px;flex-wrap:wrap}.tracker-form input{flex:1;min-width:190px}.tracker-result{margin-top:20px}.tracker-status{font-size:1.15rem;font-weight:900;color:var(--blue);margin:5px 0 14px}
+.progress-track{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}.progress-step{text-align:center;position:relative;color:#78839a;font-size:.82rem;font-weight:700}.progress-dot{width:34px;height:34px;border-radius:50%;background:#e8edf6;color:#65718a;display:grid;place-items:center;margin:0 auto 8px;font-weight:900;border:2px solid #d5ddeb}.progress-step.done .progress-dot,.progress-step.current .progress-dot{background:#168447;color:#fff;border-color:#168447}.progress-step.current{color:var(--blue)}.progress-step.done{color:#168447}.tracker-note{background:#f4f7ff;padding:12px;border-radius:10px;color:var(--muted);font-size:.9rem}
+@media(max-width:540px){.progress-track{grid-template-columns:repeat(2,1fr);row-gap:18px}.tracker-card{padding:16px}}
+.document-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.document-card{background:#fff;border:1px solid #dce5f5;border-radius:15px;padding:18px;box-shadow:0 8px 24px #102a5b0b}.document-card h3{margin:0 0 7px;color:var(--navy)}.document-card p{color:var(--muted);font-size:.92rem}.document-preview{width:100%;height:260px;border:1px solid #dce5f5;border-radius:10px;background:#f4f7ff}.document-card .btn{margin:5px 5px 0 0}.document-admin-form{max-width:850px;margin:0 auto 22px;background:#fff;border:1px solid #dce5f5;border-radius:15px;padding:20px}.document-admin-form input,.document-admin-form textarea{margin-bottom:8px}.document-card .hint{display:block;margin-top:8px}.stat{background:var(--pale);padding:15px;border-radius:12px}.stat strong{display:block;font-size:1.5rem;color:var(--blue)}
+@media(max-width:800px){.hero-inner,.about,.order{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}nav{gap:10px}.nav{align-items:flex-start;flex-direction:column}}
+@media(max-width:540px){.grid{grid-template-columns:1fr}.hero{padding-top:52px}nav a{font-size:.82rem}th,td{padding:11px 10px;font-size:.9rem}.btn.outline{margin:10px 0 0}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <div class="brand">EDH <span>EXCELLENCE DIGITAL HUB</span></div>
+  <nav aria-label="Main navigation">
+    <a href="#home">Home</a><a href="#services">Services</a><a href="#prices">Prices</a><a href="#about">About</a><a href="#order">Place an Order</a><a href="#track-order">Track Request</a><a href="#document-library">Documents</a><a href="#contact">Contact</a><a href="#admin">Admin Dashboard</a>
+  </nav>
+</div></header>
+
+<main>
+<section class="hero" id="home"><div class="hero-inner">
+  <div>
+    <span class="kicker">PROFESSIONAL • RELIABLE • AFFORDABLE</span>
+    <h1>Your Digital Partner for Excellence.</h1>
+    <p>Quality digital services and products, conveniently delivered. From typing and document formatting to graphic design, presentations and educational materials, Excellence Digital Hub is ready to help.</p>
+    <a class="btn" href="#order">Order a Service</a>
+    <a class="btn outline" href="#services">Explore Services</a>
+  </div>
+  <div class="hero-card">
+    <h3>Need a digital task completed?</h3>
+    <p>Tell us what you need and send your request directly to our WhatsApp business contact.</p>
+    <a class="btn blue" href="https://wa.me/254143757507?text=Hello%20Excellence%20Digital%20Hub%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener">Chat on WhatsApp</a>
+    <p class="hint" style="margin-top:14px">Serving local and international customers.</p>
+  </div>
+</div></section>
+
+<section id="services"><div class="wrap">
+  <h2 class="section-title">Our Services</h2>
+  <p class="section-intro">Practical digital support for students, professionals, small businesses, families and organisations.</p>
+  <div class="grid">
+    <article class="card"><div class="icon">⌨️</div><h3>Typing & Document Formatting</h3><p>Neat typing, document layout, editing of formatting and professional presentation.</p></article>
+    <article class="card"><div class="icon">📄</div><h3>CV & Application Letters</h3><p>Well-organised CVs and tailored application letters for job opportunities.</p></article>
+    <article class="card"><div class="icon">🎨</div><h3>Graphic Design</h3><p>Creative visual designs for personal, educational and business needs.</p></article>
+    <article class="card"><div class="icon">🎉</div><h3>Posters & Invitations</h3><p>Promotional posters, event invitations and attractive digital cards.</p></article>
+    <article class="card"><div class="icon">📊</div><h3>PowerPoint Presentations</h3><p>Clear, organised and engaging slide presentations.</p></article>
+    <article class="card"><div class="icon">🎓</div><h3>Educational Materials</h3><p>Learning resources, revision notes and other educational materials.</p></article>
+    <article class="card"><div class="icon">🌐</div><h3>Digital Products</h3><p>Useful digital resources and downloadable products.</p></article>
+  </div>
+</div></section>
+
+<section class="soft" id="prices"><div class="wrap">
+  <h2 class="section-title">Price List</h2><p class="section-intro">Indicative prices in Kenyan Shillings (KSh). Final charges may depend on the length and complexity of the work.</p>
+  <div style="max-width:800px;margin:auto"><table>
+    <thead><tr><th>Service</th><th>Price (KSh)</th></tr></thead>
+    <tbody>
+      <tr><td>Typing (per page)</td><td>30–50</td></tr>
+      <tr><td>CV Preparation</td><td>300–500</td></tr>
+      <tr><td>Application Letter</td><td>150–250</td></tr>
+      <tr><td>Poster Design</td><td>200–400</td></tr>
+      <tr><td>Invitation Card</td><td>150–300</td></tr>
+      <tr><td>PowerPoint Presentation</td><td>300–700</td></tr>
+      <tr><td>Document Formatting</td><td>150–400</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="about"><div class="wrap about">
+  <div><h2 class="section-title" style="text-align:left">About Excellence Digital Hub</h2>
+    <p>Excellence Digital Hub (EDH) provides accessible, reliable and affordable digital services. Our goal is to help customers turn their ideas and document needs into clear, professional results.</p>
+    <p>We work to make requesting digital services convenient, with communication and order enquiries handled through WhatsApp.</p>
+  </div>
+  <div class="about-box"><h3>Why choose EDH?</h3>
+    <p>✓ <strong>Fast delivery</strong> — clear communication about expected timelines.</p>
+    <p>✓ <strong>Affordable prices</strong> — options for different needs.</p>
+    <p>✓ <strong>Customer satisfaction</strong> — we listen to your instructions.</p>
+    <p>✓ <strong>Local & global</strong> — enquiries welcome from near and far.</p>
+  </div>
+</div></section>
+
+<section class="soft" id="order"><div class="wrap">
+  <h2 class="section-title">Place an Order</h2>
+  <p class="section-intro">Complete the form below. It will prepare an order message for WhatsApp so we can confirm the details with you.</p>
+  <div class="order">
+    <form id="orderForm">
+      <label for="customer">Your name</label><input id="customer" name="customer" required placeholder="Enter your name">
+      <label for="service">Choose a service</label>
+      <select id="service" name="service" required>
+        <option value="">Select a service</option>
+        <option>Typing and Document Formatting</option><option>CV Preparation</option><option>Application Letter</option><option>Graphic Design</option><option>Poster Design</option><option>Invitation Card</option><option>PowerPoint Presentation</option><option>Educational Materials</option><option>Digital Products</option><option>Other enquiry</option>
+      </select>
+      <label for="details">Describe what you need</label><textarea id="details" name="details" required placeholder="Include instructions, number of pages, deadline or other useful details."></textarea>
+      <label for="amount">Agreed amount (KSh)</label><input id="amount" name="amount" type="number" min="1" step="1" placeholder="Enter the amount confirmed with EDH">
+      <input type="hidden" id="payment" name="payment" value="M-PESA Send Money">
+      <div class="payment-box" id="paymentBox" hidden>
+        <h3>Order submitted successfully</h3>
+        <p>Your order reference is <strong id="customerOrderId"></strong>.</p>
+        <p><strong>Payment method: M-PESA Send Money</strong></p>
+        <p>Recipient phone number: <strong id="paymentRecipientDisplay">Not yet configured by EDH</strong></p>
+        <p>Amount to send: <strong id="paymentAmountDisplay">As agreed with EDH</strong></p>
+        <ol><li>Open M-PESA on your phone.</li><li>Choose Send Money and enter the recipient number shown above.</li><li>Enter the exact agreed amount and confirm the recipient name before sending.</li><li>After payment, enter the M-PESA transaction code below and submit it.</li></ol>
+        <label for="mpesaCode">M-PESA transaction code</label>
+        <input id="mpesaCode" autocomplete="off" maxlength="20" placeholder="Enter code from M-PESA confirmation SMS">
+        <button class="btn green" type="button" id="submitPaymentReference">Submit M-PESA Code</button>
+        <p class="hint">Your code is submitted without leaving this page. For security, a code alone cannot confirm payment; EDH must verify the M-PESA transaction before releasing paid work.</p>
+      </div>
+      <label for="file">Document or reference file (optional)</label><input id="file" name="file" type="file">
+      <p class="hint">The selected file stays on your device. Attach it manually in WhatsApp after the chat opens.</p>
+      <div class="action-row" id="orderActions">
+        <button class="btn blue" type="submit">Submit Order First</button>
+        <button class="btn gray" type="button" id="downloadOrder">Download Order Summary</button>
+      </div>
+      <div id="status" class="hint" role="status" aria-live="polite"></div>
+      <div class="action-row" id="followupActions" hidden>
+        <a class="btn green" id="feedbackLink" href="#" target="_blank" rel="noopener">Send Feedback on WhatsApp</a>
+      </div>
+    </form>
+    <aside class="contact-panel" id="contact">
+      <h3>Contact Us Today!</h3>
+      <p>WhatsApp / Phone</p><p style="font-size:1.55rem;font-weight:900">0143757507</p>
+      <a href="https://wa.me/254143757507?text=Hello%20Excellence%20Digital%20Hub" target="_blank" rel="noopener">Open WhatsApp chat</a>
+      <hr style="border-color:#ffffff35;margin:22px 0">
+      <p><strong>Excellence Digital Hub</strong><br>Your Digital Partner for Excellence.</p>
+      <p>Work from home • Serve locally and globally • Grow together.</p>
+      <div class="notice">Before sending payment, confirm the order details, total cost and delivery time directly with EDH.</div>
+    </aside>
+  </div>
+</div></section>
+
+
+<section class="soft" id="document-library">
+  <div class="wrap">
+    <h2 class="section-title">EDH Public Document Library</h2>
+    <p class="section-intro">Browse available notes, guides and other documents. Preview documents where supported. Each download costs KSh 30 and is released after EDH confirms payment.</p>
+    <div id="publicDocuments" class="document-grid">
+      <p class="hint">No documents have been posted yet. Please check again later.</p>
+    </div>
+    <div class="card" style="max-width:850px;margin:22px auto 0">
+      <h3 style="color:var(--navy);margin-top:0">Customer Instructions: Document Downloads</h3>
+      <ol style="padding-left:22px">
+        <li><strong>Choose a document:</strong> Browse the documents posted above and read the title and description.</li>
+        <li><strong>Preview it:</strong> Tap <em>Preview PDF</em> to view the document where preview is available.</li>
+        <li><strong>Check the recipient:</strong> The EDH M-PESA Send Money phone number will be displayed on each document payment panel once configured by the administrator.</li>
+        <li><strong>Pay KSh 30:</strong> Open M-PESA, choose Send Money, enter the displayed EDH number, send KSh 30, and confirm the recipient name before completing payment.</li>
+        <li><strong>Submit your code:</strong> Enter the M-PESA transaction code from your confirmation message and submit it. EDH will verify payment manually.</li>
+        <li><strong>Download:</strong> The download button becomes available after EDH confirms the payment.</li>
+        <li><strong>Need help?</strong> Contact EDH using the WhatsApp contact details shown on this website.</li>
+      </ol>
+      <div class="notice"><strong>Payment notice:</strong> Use only the EDH Send Money number displayed in the payment panel. If no number is displayed, do not send money; contact EDH first.</div>
+    </div>
+  </div>
+</section>
+
+<section id="track-order">
+  <div class="wrap">
+    <h2 class="section-title">Track Your Request</h2>
+    <p class="section-intro">Enter the order reference given after submission to see the latest stage of your work.</p>
+    <div class="tracker-card">
+      <form id="trackForm" class="tracker-form">
+        <label for="trackReference" style="position:absolute;left:-9999px">Order reference</label>
+        <input id="trackReference" required placeholder="Enter order reference e.g. EDH-12345678" autocomplete="off">
+        <button class="btn blue" type="submit">Check Progress</button>
+      </form>
+      <div id="trackerResult" class="tracker-result" aria-live="polite">
+        <p class="hint">Your progress will appear here after you enter your order reference.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="soft" id="admin">
+  <div class="wrap">
+    <h2 class="section-title">EDH Admin Dashboard</h2>
+    <p class="section-intro">A basic order tracker for managing orders on this browser.</p>
+    <div class="action-row" style="justify-content:center;margin-bottom:18px">
+      <button class="btn blue" type="button" id="toggleAdmin">Open / Close Dashboard</button>
+      <button class="btn gray" type="button" id="exportOrders">Export Orders (CSV)</button>
+    </div>
+    <div class="notice" style="max-width:850px;margin:0 auto 18px">
+      Important: this version stores orders, documents and the payment number only in this browser. Customer submissions made on another phone will NOT appear in this dashboard. It is a working local prototype, not a secure multi-customer production system. A shared Supabase database, file storage and secure administrator authentication are required for real customers on different phones to submit codes and receive downloads. In this prototype, attach each finished file in the dashboard, enter the amount actually received, and set progress to Completed. Download is enabled only when the amount received is at least the agreed amount and payment status is Paid.
+    </div>
+    <div class="admin-panel" id="adminPanel">
+      <div class="admin-stats">
+        <div class="stat">Total orders<strong id="statTotal">0</strong></div>
+        <div class="stat">Pending payment<strong id="statPending">0</strong></div>
+        <div class="stat">Paid<strong id="statPaid">0</strong></div>
+      </div>
+      <hr style="border:0;border-top:1px solid #dce5f5;margin:24px 0">
+      <h3 style="color:var(--navy)">Website Audience & Engagement</h3>
+      <p class="hint">These figures are shared across visitors when the Supabase connection is active.</p>
+      <div class="admin-stats">
+        <div class="stat">Worldwide views<strong id="adminViews">—</strong></div>
+        <div class="stat">Followers<strong id="adminFollowers">—</strong></div>
+        <div class="stat">Connection<strong id="audienceConnection">Checking…</strong></div>
+      </div>
+      <div class="admin-tools">
+        <button class="btn gray" type="button" id="refreshAudience">Refresh audience figures</button>
+      </div>
+      <div class="admin-tools">
+        <button class="btn gray" type="button" id="refreshOrders">Refresh</button>
+        <button class="btn gray" type="button" id="clearOrders">Clear browser orders</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Order</th><th>Customer / Service</th><th>Agreed / Paid (KSh)</th><th>Payment</th><th>Progress</th><th>Completed file</th><th>Actions</th></tr></thead>
+          <tbody id="ordersBody"><tr><td colspan="7">No orders saved in this browser yet.</td></tr></tbody>
+        </table>
+      </div>
+
+      <hr style="border:0;border-top:1px solid #dce5f5;margin:28px 0">
+      <h3 style="color:var(--navy)">Post a Public Document (KSh 30 per download)</h3>
+      <p class="hint">Upload a PDF for customers to preview. Add a clear title and short description, then publish it to the public Documents section.</p>
+      <form id="documentAdminForm" class="document-admin-form">
+        <label for="documentTitle">Document title</label>
+        <input id="documentTitle" required maxlength="100" placeholder="e.g. Introduction to Educational Psychology">
+        <label for="documentDescription">Description</label>
+        <textarea id="documentDescription" required maxlength="500" placeholder="Briefly explain what the document contains."></textarea>
+        <label for="documentFile">Choose PDF document</label>
+        <input id="documentFile" type="file" accept="application/pdf,.pdf" required>
+        <p class="hint">For this browser prototype, use a PDF file up to 2 MB. Some Android browsers do not report the PDF file type correctly, so the .pdf filename is also checked.</p>
+        <button class="btn blue" type="submit">Publish Document</button>
+        <div id="documentAdminStatus" class="hint" role="status"></div>
+      </form>
+      <h3 style="color:var(--navy)">Manage Posted Documents & Payments</h3>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Document</th><th>Customer payment reference</th><th>Verification</th><th>Action</th></tr></thead>
+          <tbody id="documentAdminBody"><tr><td colspan="4">No documents posted yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+
+<section class="soft" id="edh-audience">
+  <div class="wrap" style="text-align:center">
+    <h2 class="section-title">Follow Excellence Digital Hub</h2>
+    <p class="section-intro">Stay connected with EDH and help our digital community grow.</p>
+    <div class="admin-stats" style="max-width:520px;margin:0 auto 18px">
+      <div class="stat">Website views<strong id="publicViews">—</strong></div>
+      <div class="stat">Followers<strong id="publicFollowers">—</strong></div>
+    </div>
+    <button class="btn blue" type="button" id="followEDH">Follow EDH</button>
+    <p class="hint" id="audienceMessage" role="status" style="margin-top:10px">Connecting to audience counter…</p>
+  </div>
+</section>
+
+<footer><strong>EXCELLENCE DIGITAL HUB</strong><br>Your Digital Partner for Excellence.<br>WhatsApp: 0143757507<br>© <span id="year"></span> Excellence Digital Hub. All rights reserved.</footer>
+<script>
+const WHATSAPP_NUMBER = '254143757507';
+document.getElementById('year').textContent = new Date().getFullYear();
+
+let activeOrderId = null;
+
+function getOrderData() {
+  return {
+    name: document.getElementById('customer').value.trim(),
+    service: document.getElementById('service').value,
+    details: document.getElementById('details').value.trim(),
+    amount: document.getElementById('amount').value.trim(),
+    payment: document.getElementById('payment').value,
+    mpesaCode: document.getElementById('mpesaCode').value.trim(),
+    file: document.getElementById('file').files[0]
+  };
+}
+function makeOrderText(o) {
+  return [
+    'EXCELLENCE DIGITAL HUB - ORDER SUMMARY',
+    'Customer: ' + o.name,
+    'Service: ' + o.service,
+    'Instructions: ' + o.details,
+    'Agreed amount: ' + (o.amount ? 'KSh ' + o.amount : 'To be confirmed'),
+    'Payment method: ' + o.payment + ' (payment is made after order submission)',
+    'M-Pesa transaction code: ' + (o.mpesaCode || 'To be submitted after payment'),
+    'Reference file: ' + (o.file ? o.file.name + ' (attach separately in WhatsApp)' : 'None'),
+    'Please confirm receipt of this order and verify the M-Pesa transaction manually before marking it PAID.'
+  ].join('\n');
+}
+function openWhatsApp(message) {
+  window.open('https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
+}
+function downloadText(filename, text) {
+  const blob = new Blob([text], {type: 'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('orderForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  if (activeOrderId) {
+    document.getElementById('status').textContent = 'This order has already been submitted. Use the payment section below to send your M-Pesa reference.';
+    return;
+  }
+  const o = getOrderData();
+  const savedOrders = JSON.parse(localStorage.getItem('edh_orders') || '[]');
+  activeOrderId = 'EDH-' + Date.now().toString().slice(-8);
+  const order = {
+    id: activeOrderId, name: o.name, service: o.service, details: o.details,
+    amount: o.amount || '', paidAmount: 0, mpesaCode: '', paymentStatus: 'Pending payment',
+    progress: 'Received', createdAt: new Date().toLocaleString()
+  };
+  savedOrders.unshift(order);
+  localStorage.setItem('edh_orders', JSON.stringify(savedOrders));
+
+  document.getElementById('customerOrderId').textContent = activeOrderId;
+  document.getElementById('paymentBox').hidden = false;
+  document.getElementById('status').textContent = 'Order ' + activeOrderId + ' submitted. The order details are opening in WhatsApp. Payment instructions are now available below.';
+  document.getElementById('followupActions').hidden = false;
+  document.getElementById('feedbackLink').href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(
+    'Hello Excellence Digital Hub. I would like to give feedback on order ' + activeOrderId + ' for ' + o.service + '.'
+  );
+  const summary = makeOrderText(o) + '\nOrder reference: ' + activeOrderId + '\nPayment instruction: Pay after submitting this order. EDH will verify payment manually.';
+  openWhatsApp(summary);
+  document.getElementById('orderActions').querySelector('button[type="submit"]').disabled = true;
+  document.getElementById('paymentBox').scrollIntoView({behavior:'smooth', block:'start'});
+  renderOrders();
+});
+
+document.getElementById('submitPaymentReference').addEventListener('click', function() {
+  if (!activeOrderId) {
+    document.getElementById('status').textContent = 'Submit your order first before sending a payment reference.';
+    return;
+  }
+  const code = document.getElementById('mpesaCode').value.trim();
+  if (!code) {
+    document.getElementById('status').textContent = 'Enter the M-Pesa transaction code from your payment message.';
+    return;
+  }
+  const orders = readOrders();
+  const order = orders.find(x => x.id === activeOrderId);
+  if (order) {
+    order.mpesaCode = code;
+    order.paymentStatus = 'Awaiting manual verification';
+    saveOrders(orders);
+  }
+  const message = 'M-PESA PAYMENT REFERENCE\nOrder: ' + activeOrderId +
+    '\nCustomer: ' + document.getElementById('customer').value.trim() +
+    '\nTransaction code: ' + code +
+    '\nAmount: KSh ' + (document.getElementById('amount').value.trim() || 'As agreed') +
+    '\nPlease verify this payment manually and confirm receipt.';
+  document.getElementById('status').textContent = 'Payment code submitted on this website. EDH will verify the transaction before marking the order as Paid.';
+  // Keep the customer on the website; the reference is retained locally for this prototype.
+  // A shared Supabase backend is required for EDH to receive it on another device.
+});
+
+document.getElementById('downloadOrder').addEventListener('click', function() {
+  const o = getOrderData();
+  if (!o.name || !o.service || !o.details) {
+    document.getElementById('status').textContent = 'Please enter your name, choose a service and describe your request before downloading.';
+    return;
+  }
+  downloadText('EDH-order-summary.txt', makeOrderText(o));
+  document.getElementById('status').textContent = 'Your order summary has been downloaded.';
+});
+
+function readOrders() {
+  try { return JSON.parse(localStorage.getItem('edh_orders') || '[]'); }
+  catch (e) { return []; }
+}
+function saveOrders(orders) {
+  localStorage.setItem('edh_orders', JSON.stringify(orders));
+  renderOrders();
+}
+function renderOrders() {
+  const orders = readOrders();
+  const body = document.getElementById('ordersBody');
+  document.getElementById('statTotal').textContent = orders.length;
+  document.getElementById('statPending').textContent = orders.filter(x => x.paymentStatus !== 'Paid').length;
+  document.getElementById('statPaid').textContent = orders.filter(x => x.paymentStatus === 'Paid').length;
+  if (!orders.length) {
+    body.innerHTML = '<tr><td colspan="7">No orders saved in this browser yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = orders.map((o, i) => `
+    <tr>
+      <td><strong>${escapeHTML(o.id)}</strong><br><span class="hint">${escapeHTML(o.createdAt || '')}</span></td>
+      <td><strong>${escapeHTML(o.name)}</strong><br>${escapeHTML(o.service)}<br><span class="hint">${escapeHTML(o.details || '')}</span></td>
+      <td>
+        <strong>Agreed: KSh ${escapeHTML(o.amount || 'Not set')}</strong>
+        <label class="hint" for="paidAmount${i}">Amount received</label>
+        <input id="paidAmount${i}" type="number" min="0" step="1" value="${escapeHTML(o.paidAmount || 0)}" data-index="${i}" data-field="paidAmount" aria-label="Amount received for ${escapeHTML(o.id)}">
+        <span class="hint">M-Pesa code: ${escapeHTML(o.mpesaCode || 'Not submitted')}</span>
+      </td>
+      <td><select data-index="${i}" data-field="paymentStatus">
+        ${['Pending payment','Awaiting manual verification','Pending verification','Paid','Payment issue'].map(v => `<option ${o.paymentStatus===v?'selected':''}>${v}</option>`).join('')}
+      </select></td>
+      <td><select data-index="${i}" data-field="progress">
+        ${['Received','In progress','Ready for delivery','Completed','Cancelled'].map(v => `<option ${o.progress===v?'selected':''}>${v}</option>`).join('')}
+      </select></td>
+      <td>
+        <input type="file" accept=".pdf,application/pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.zip" data-delivery-file="${i}" aria-label="Choose completed work file">
+        <span class="hint">${o.deliveryFileName ? 'Attached: ' + escapeHTML(o.deliveryFileName) : 'No file attached'}</span>
+      </td>
+      <td><button class="btn green" type="button" data-notify="${i}">WhatsApp update</button></td>
+    </tr>`).join('');
+}
+function showTracking(order) {
+  const result = document.getElementById('trackerResult');
+  if (!order) {
+    result.innerHTML = '<div class="notice">We could not find that order reference in this browser. Please check the reference or contact EDH on WhatsApp 0143757507.</div>';
+    return;
+  }
+  const stages = ['Received','In progress','Ready for delivery','Completed'];
+  const current = order.progress || 'Received';
+  const cancelled = current === 'Cancelled';
+  const currentIndex = stages.indexOf(current);
+  const steps = stages.map((stage, i) => {
+    const done = !cancelled && currentIndex > i;
+    const active = !cancelled && currentIndex === i;
+    return `<div class="progress-step ${done?'done':''} ${active?'current':''}"><div class="progress-dot">${done?'✓':i+1}</div>${stage}</div>`;
+  }).join('');
+  result.innerHTML = `
+    <p class="hint">Order reference: <strong>${escapeHTML(order.id)}</strong></p>
+    <p class="tracker-status">${escapeHTML(current)}</p>
+    ${cancelled ? '<div class="notice">This request has been cancelled. Please contact EDH for assistance.</div>' : `<div class="progress-track">${steps}</div>`}
+    <p><strong>Service:</strong> ${escapeHTML(order.service || '')}</p>
+    <p><strong>Payment:</strong> ${escapeHTML(order.paymentStatus || 'Pending payment')}</p>
+    <p class="tracker-note">${current === 'Completed' ? 'Your work is marked as completed. Thank you for choosing Excellence Digital Hub.' : 'We will update this tracker as your request moves through each stage.'}</p>
+    ${order.paymentStatus === 'Paid' && Number(order.amount) > 0 && Number(order.paidAmount) >= Number(order.amount) && current === 'Completed' && order.deliveryData
+      ? `<div class="action-row"><button class="btn green" type="button" id="downloadCompletedWork">⬇ Download ${String(order.deliveryFileName || '').toLowerCase().endsWith('.pdf') ? 'PDF File' : 'Completed Request'}</button></div><p class="hint">Your full agreed amount has been confirmed and your completed file is ready. PDF documents can be downloaded and opened with a PDF reader.</p>`
+      : `<div class="notice">${(order.paymentStatus !== 'Paid' || Number(order.amount) <= 0 || Number(order.paidAmount) < Number(order.amount)) ? 'The download will be enabled after EDH records and confirms payment of the full agreed amount.' : current !== 'Completed' ? 'Your download will be available when the work is marked Completed.' : 'Your work is completed. EDH is preparing the file for download.'}</div>`}`;
+  if (order.paymentStatus === 'Paid' && Number(order.amount) > 0 && Number(order.paidAmount) >= Number(order.amount) && current === 'Completed' && order.deliveryData) {
+    document.getElementById('downloadCompletedWork').addEventListener('click', async () => {
+      try {
+        // Convert the saved data URL to a Blob so PDF and other file types download reliably.
+        const response = await fetch(order.deliveryData);
+        const fileBlob = await response.blob();
+        const fileUrl = URL.createObjectURL(fileBlob);
+        const a = document.createElement('a');
+        a.href = fileUrl;
+        a.download = order.deliveryFileName || 'EDH-completed-request';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
+      } catch (error) {
+        alert('The file could not be downloaded. Please refresh the page and try again, or contact EDH.');
+      }
+    });
+  }
+}
+document.getElementById('trackForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const ref = document.getElementById('trackReference').value.trim().toUpperCase();
+  const order = readOrders().find(o => String(o.id).toUpperCase() === ref);
+  showTracking(order);
+});
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+document.getElementById('toggleAdmin').addEventListener('click', () => {
+  document.getElementById('adminPanel').classList.toggle('open');
+  renderOrders();
+});
+document.getElementById('paymentRecipientDisplay').textContent = getMpesaRecipient();
+document.getElementById('refreshOrders').addEventListener('click', renderOrders);
+document.getElementById('ordersBody').addEventListener('change', e => {
+  const index = e.target.dataset.index, field = e.target.dataset.field;
+  if (index === undefined || !field) return;
+  const orders = readOrders();
+  const order = orders[Number(index)];
+  if (field === 'paidAmount') {
+    const received = Math.max(0, Number(e.target.value) || 0);
+    order.paidAmount = received;
+    const agreed = Number(order.amount) || 0;
+    order.paymentStatus = (agreed > 0 && received >= agreed) ? 'Paid' : 'Pending payment';
+  } else if (field === 'paymentStatus') {
+    const agreed = Number(order.amount) || 0;
+    const received = Number(order.paidAmount) || 0;
+    if (e.target.value === 'Paid' && (!agreed || received < agreed)) {
+      alert('Record the full agreed amount in Amount received before marking this order Paid.');
+      e.target.value = order.paymentStatus || 'Pending payment';
+      return;
+    }
+    order.paymentStatus = e.target.value;
+  } else {
+    order[field] = e.target.value;
+  }
+  saveOrders(orders);
+});
+document.getElementById('ordersBody').addEventListener('change', async e => {
+  const index = e.target.dataset.deliveryFile;
+  if (index === undefined || !e.target.files || !e.target.files[0]) return;
+  const file = e.target.files[0];
+  if (file.size > 8 * 1024 * 1024) {
+    alert('Please choose a file smaller than 8 MB.');
+    e.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const orders = readOrders();
+    const order = orders[Number(index)];
+    if (!order) return;
+    order.deliveryData = reader.result;
+    order.deliveryFileName = file.name;
+    saveOrders(orders);
+    alert('Completed work file attached. Customers can download it after payment is marked Paid and progress is marked Completed.');
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('ordersBody').addEventListener('click', e => {
+  const index = e.target.dataset.notify;
+  if (index === undefined) return;
+  const o = readOrders()[Number(index)];
+  const message = `Hello ${o.name}, update on your Excellence Digital Hub order ${o.id}: payment status: ${o.paymentStatus}; order progress: ${o.progress}. Thank you.`;
+  window.open('https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
+});
+document.getElementById('exportOrders').addEventListener('click', () => {
+  const orders = readOrders();
+  if (!orders.length) { alert('There are no browser orders to export.'); return; }
+  const cols = ['id','createdAt','name','service','details','amount','mpesaCode','paymentStatus','progress'];
+  const csv = [cols.join(','), ...orders.map(o => cols.map(k => '"' + String(o[k] ?? '').replace(/"/g,'""') + '"').join(','))].join('\n');
+  downloadText('EDH-orders.csv', csv);
+});
+document.getElementById('clearOrders').addEventListener('click', () => {
+  if (confirm('Delete all orders saved in this browser? This cannot be undone.')) {
+    localStorage.removeItem('edh_orders'); renderOrders();
+  }
+});
+renderOrders();
+renderPublicDocuments();
+renderDocumentAdmin();
+
+// Public document library: KSh 30 per download.
+// NOTE: this prototype stores records in this browser only. A shared backend is required for real customers.
+const DOCUMENT_PRICE = 30;
+const DOCUMENT_PAYMENT_STATUS = 'M-PESA Till number coming soon';
+
+function getMpesaRecipient() {
+  // Public default recipient configured by EDH. Admin may override locally for testing.
+  return (localStorage.getItem('edh_mpesa_recipient') || '0143757507').trim();
+}
+function normalizeMpesaPhone(value) {
+  return String(value || '').replace(/[\\s-]/g, '');
+}
+function readDocuments() {
+  try { return JSON.parse(localStorage.getItem('edh_public_documents') || '[]'); }
+  catch (e) { return []; }
+}
+function saveDocuments(items) {
+  localStorage.setItem('edh_public_documents', JSON.stringify(items));
+  renderPublicDocuments();
+  renderDocumentAdmin();
+}
+function renderPublicDocuments() {
+  const host = document.getElementById('publicDocuments');
+  if (!host) return;
+  const docs = readDocuments().filter(d => d.published !== false);
+  if (!docs.length) {
+    host.innerHTML = '<p class="hint">No documents have been posted yet. Please check again later.</p>';
+    return;
+  }
+  host.innerHTML = docs.map((d, i) => `
+    <article class="document-card">
+      <h3>${escapeHTML(d.title)}</h3>
+      <p>${escapeHTML(d.description)}</p>
+      <p><strong>Download price: KSh ${DOCUMENT_PRICE}</strong></p>
+      <button class="btn gray" type="button" data-preview-doc="${i}">Preview PDF</button>
+      <div id="docPreview${i}"></div>
+      <div id="docPayment${i}" class="payment-box">
+        <strong>M-PESA Send Money — KSh 30</strong>
+        <p>Send KSh 30 to: <strong>${escapeHTML(getMpesaRecipient() || 'EDH payment number not configured yet')}</strong></p>
+        <p>Open M-PESA → Send Money → enter the number above → send KSh 30. Confirm the recipient name before paying.</p>
+        ${d.approved ? `<button class="btn green" type="button" data-download-doc="${i}">Download PDF</button>` : `
+          <label for="docCustomer${i}">Your name</label>
+          <input id="docCustomer${i}" maxlength="100" placeholder="Enter your name">
+          <label for="docCode${i}">M-PESA transaction code</label>
+          <input id="docCode${i}" maxlength="20" autocomplete="off" placeholder="Enter transaction code">
+          <button class="btn blue" type="button" data-submit-doc-payment="${i}" ${getMpesaRecipient() ? '' : 'disabled'}>Submit Payment Code</button>
+          <p class="hint">Your code will be sent to EDH for manual verification. Download unlocks after confirmation.</p>`}
+      </div>
+      <p class="hint">${d.approved ? 'Payment confirmed.' : 'Payment confirmation required before download.'}</p>
+    </article>`).join('');
+}
+function renderDocumentAdmin() {
+  const body = document.getElementById('documentAdminBody');
+  if (!body) return;
+  const docs = readDocuments();
+  if (!docs.length) {
+    body.innerHTML = '<tr><td colspan="4">No documents posted yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = docs.map((d, i) => `
+    <tr>
+      <td><strong>${escapeHTML(d.title)}</strong><br><span class="hint">${escapeHTML(d.fileName)}</span><br><span class="hint">${d.published === false ? 'Hidden from customers' : 'Visible to customers'}</span></td>
+      <td>${escapeHTML((d.paymentCustomer ? d.paymentCustomer + ' — ' : '') + (d.paymentCode || 'No code submitted'))}</td>
+      <td>${d.approved ? 'Confirmed' : (d.paymentCode ? 'Awaiting verification' : 'Not paid')}</td>
+      <td>
+        ${d.paymentCode && !d.approved ? `<button class="btn green" type="button" data-approve-doc="${i}">Confirm KSh 30</button>` : ''}
+        <button class="btn gray" type="button" data-edit-doc="${i}">Edit details</button>
+        <button class="btn gray" type="button" data-toggle-doc="${i}">${d.published === false ? 'Show to customers' : 'Hide from customers'}</button>
+        <button class="btn gray" type="button" data-delete-doc="${i}">Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+document.getElementById('documentAdminForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const title = document.getElementById('documentTitle').value.trim();
+  const description = document.getElementById('documentDescription').value.trim();
+  const file = document.getElementById('documentFile').files[0];
+  const status = document.getElementById('documentAdminStatus');
+  if (!file) {
+    status.textContent = 'Please tap Choose PDF document and select a file first.';
+    return;
+  }
+  const looksLikePdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+  if (!looksLikePdf) {
+    status.textContent = 'This file does not look like a PDF. Please choose a file whose name ends in .pdf.';
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    status.textContent = 'This browser-only version accepts PDF files up to 2 MB. Larger files need shared online storage.';
+    return;
+  }
+  status.textContent = 'Uploading document… please wait.';
+  const reader = new FileReader();
+  reader.onerror = () => { status.textContent = 'Your browser could not read this file. Please choose the PDF again.'; };
+  reader.onload = () => {
+    const docs = readDocuments();
+    docs.unshift({
+      id: 'DOC-' + Date.now(),
+      title, description, fileName: file.name,
+      data: reader.result, paymentCode: '', paymentCustomer: '', approved: false, published: true,
+      createdAt: new Date().toISOString()
+    });
+    try {
+      saveDocuments(docs);
+      status.textContent = 'Published successfully. Check the public Documents section and the Manage Posted Documents table.';
+      e.target.reset();
+      document.getElementById('publicDocuments').scrollIntoView({behavior:'smooth', block:'start'});
+    } catch (err) {
+      status.textContent = 'Could not save this PDF because this browser storage is full. Try a smaller PDF (under 2 MB), or connect Supabase for reliable online storage.';
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('publicDocuments').addEventListener('click', function(e) {
+  const previewIndex = e.target.dataset.previewDoc;
+  const submitIndex = e.target.dataset.submitDocPayment;
+  const downloadIndex = e.target.dataset.downloadDoc;
+  if (previewIndex !== undefined) {
+    const doc = readDocuments()[Number(previewIndex)];
+    if (doc) document.getElementById('docPreview' + previewIndex).innerHTML =
+      `<iframe class="document-preview" title="PDF preview" src="${doc.data}"></iframe>`;
+  }
+  if (submitIndex !== undefined) {
+    const docs = readDocuments();
+    const doc = docs[Number(submitIndex)];
+    const customer = document.getElementById('docCustomer' + submitIndex).value.trim();
+    const code = document.getElementById('docCode' + submitIndex).value.trim().toUpperCase();
+    if (!customer || !code) { alert('Enter your name and M-PESA transaction code.'); return; }
+    doc.paymentCustomer = customer;
+    doc.paymentCode = code;
+    doc.approved = false;
+    saveDocuments(docs);
+    alert('Payment code submitted on this website. EDH will verify the KSh 30 payment before enabling the download.');
+  }
+  if (downloadIndex !== undefined) {
+    const doc = readDocuments()[Number(downloadIndex)];
+    if (doc && doc.approved) {
+      const a = document.createElement('a');
+      a.href = doc.data; a.download = doc.fileName || 'EDH-document.pdf';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+  }
+});
+
+document.getElementById('documentAdminBody').addEventListener('click', function(e) {
+  const approveIndex = e.target.dataset.approveDoc;
+  const deleteIndex = e.target.dataset.deleteDoc;
+  const editIndex = e.target.dataset.editDoc;
+  const toggleIndex = e.target.dataset.toggleDoc;
+  const docs = readDocuments();
+  if (approveIndex !== undefined) {
+    const doc = docs[Number(approveIndex)];
+    if (!confirm('Only confirm after checking that KSh 30 was actually received in M-Pesa. Have you verified it?')) return;
+    doc.approved = true;
+    saveDocuments(docs);
+  }
+  if (editIndex !== undefined) {
+    const doc = docs[Number(editIndex)];
+    if (!doc) return;
+    const title = prompt('Update document title:', doc.title);
+    if (title === null) return;
+    const description = prompt('Update document description:', doc.description);
+    if (description === null) return;
+    if (!title.trim() || !description.trim()) { alert('Title and description cannot be empty.'); return; }
+    doc.title = title.trim(); doc.description = description.trim();
+    saveDocuments(docs);
+  }
+  if (toggleIndex !== undefined) {
+    const doc = docs[Number(toggleIndex)];
+    if (!doc) return;
+    doc.published = doc.published === false;
+    saveDocuments(docs);
+  }
+  if (deleteIndex !== undefined) {
+    if (!confirm('Delete this posted document and its payment record? This cannot be undone.')) return;
+    docs.splice(Number(deleteIndex), 1);
+    saveDocuments(docs);
+  }
+});
+
+
+
+
+
+// Supabase shared audience counters for Excellence Digital Hub.
+// The anon/publishable key is designed for browser use; database permissions
+// must remain protected by the SQL functions and RLS policies.
+const EDH_SUPABASE_URL = 'https://kucoykdpbwyppiadtjsm.supabase.co';
+const EDH_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1Y295a2RwYnd5cHBpYWR0anNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NDEyNDcsImV4cCI6MjExMjMxNzI0N30.qhT2i8-LvQDW_kwctNhFAdLTv0kDgTef7iVjLliB6rw';
+
+async function edhSupabaseRPC(functionName, payload) {
+  const response = await fetch(EDH_SUPABASE_URL + '/rest/v1/rpc/' + functionName, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': EDH_SUPABASE_ANON_KEY,
+      'Authorization': 'Bearer ' + EDH_SUPABASE_ANON_KEY
+    },
+    body: JSON.stringify(payload || {})
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error('Supabase request failed (' + response.status + '): ' + detail);
+  }
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
+
+function edhVisitorId() {
+  let id = localStorage.getItem('edh_global_visitor_id');
+  if (!id) {
+    id = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+          const r = Math.random() * 16 | 0;
+          return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+        });
+    localStorage.setItem('edh_global_visitor_id', id);
+  }
+  return id;
+}
+
+function edhShowAudienceStats(row) {
+  if (!row) throw new Error('Audience statistics were not returned.');
+  const views = Number(row.views_count || 0).toLocaleString();
+  const followers = Number(row.followers_count || 0).toLocaleString();
+  ['publicViews','adminViews'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = views; });
+  ['publicFollowers','adminFollowers'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = followers; });
+  const connection = document.getElementById('audienceConnection');
+  if (connection) connection.textContent = 'Connected';
+}
+
+async function edhRefreshAudience() {
+  try {
+    const result = await edhSupabaseRPC('edh_get_audience_stats');
+    const row = Array.isArray(result) ? result[0] : result;
+    edhShowAudienceStats(row);
+    const message = document.getElementById('audienceMessage');
+    if (message) message.textContent = 'Audience figures are connected and shared.';
+    return true;
+  } catch (error) {
+    console.error(error);
+    const connection = document.getElementById('audienceConnection');
+    if (connection) connection.textContent = 'Not connected';
+    const message = document.getElementById('audienceMessage');
+    if (message) message.textContent = 'Could not load shared figures. Check the Supabase project URL, key and SQL functions.';
+    return false;
+  }
+}
+
+async function edhRecordPageView() {
+  try {
+    await edhSupabaseRPC('edh_record_view');
+    await edhRefreshAudience();
+  } catch (error) {
+    console.error('EDH view counter:', error);
+    const message = document.getElementById('audienceMessage');
+    if (message) message.textContent = 'Audience counter is not connected yet. Please check the Supabase setup.';
+  }
+}
+
+document.getElementById('followEDH').addEventListener('click', async function() {
+  const button = this;
+  button.disabled = true;
+  try {
+    await edhSupabaseRPC('edh_follow_site', { p_visitor_id: edhVisitorId() });
+    await edhRefreshAudience();
+    const message = document.getElementById('audienceMessage');
+    if (message) message.textContent = 'Thank you for following Excellence Digital Hub!';
+    button.textContent = 'Following ✓';
+  } catch (error) {
+    console.error('EDH follow:', error);
+    const message = document.getElementById('audienceMessage');
+    if (message) message.textContent = 'Unable to follow right now. Please try again later.';
+    button.disabled = false;
+  }
+});
+
+document.getElementById('refreshAudience').addEventListener('click', edhRefreshAudience);
+
+// Count a page view when this page loads.
+edhRecordPageView();
+
+</script>
+</body></html>
