@@ -211,30 +211,19 @@ footer{background:#06143d;color:#dce6ff;padding:28px 22px;text-align:center}foot
 <section class="soft" id="admin">
   <div class="wrap">
     <h2 class="section-title">EDH Admin Dashboard</h2>
-    <p class="section-intro">A basic order tracker for managing orders on this browser.</p>
+    <p class="section-intro">Manage customer orders and the shared online document library.</p>
     <div class="action-row" style="justify-content:center;margin-bottom:18px">
       <button class="btn blue" type="button" id="toggleAdmin">Open / Close Dashboard</button>
       <button class="btn gray" type="button" id="exportOrders">Export Orders (CSV)</button>
     </div>
     <div class="notice" style="max-width:850px;margin:0 auto 18px">
-      Important: this version stores orders, documents and the payment number only in this browser. Customer submissions made on another phone will NOT appear in this dashboard. It is a working local prototype, not a secure multi-customer production system. A shared Supabase database, file storage and secure administrator authentication are required for real customers on different phones to submit codes and receive downloads. In this prototype, attach each finished file in the dashboard, enter the amount actually received, and set progress to Completed. Download is enabled only when the amount received is at least the agreed amount and payment status is Paid.
+      Document uploads, customer payment references and document approvals are connected to Supabase. Document PDFs are stored in a private bucket and released through a short-lived download link only after an administrator manually verifies and approves the payment. General service orders and their tracker on this page still use this browser only. M-PESA transactions are NOT automatically verified.
     </div>
     <div class="admin-panel" id="adminPanel">
       <div class="admin-stats">
         <div class="stat">Total orders<strong id="statTotal">0</strong></div>
         <div class="stat">Pending payment<strong id="statPending">0</strong></div>
         <div class="stat">Paid<strong id="statPaid">0</strong></div>
-      </div>
-      <hr style="border:0;border-top:1px solid #dce5f5;margin:24px 0">
-      <h3 style="color:var(--navy)">Website Audience & Engagement</h3>
-      <p class="hint">These figures are shared across visitors when the Supabase connection is active.</p>
-      <div class="admin-stats">
-        <div class="stat">Worldwide views<strong id="adminViews">—</strong></div>
-        <div class="stat">Followers<strong id="adminFollowers">—</strong></div>
-        <div class="stat">Connection<strong id="audienceConnection">Checking…</strong></div>
-      </div>
-      <div class="admin-tools">
-        <button class="btn gray" type="button" id="refreshAudience">Refresh audience figures</button>
       </div>
       <div class="admin-tools">
         <button class="btn gray" type="button" id="refreshOrders">Refresh</button>
@@ -257,7 +246,7 @@ footer{background:#06143d;color:#dce6ff;padding:28px 22px;text-align:center}foot
         <textarea id="documentDescription" required maxlength="500" placeholder="Briefly explain what the document contains."></textarea>
         <label for="documentFile">Choose PDF document</label>
         <input id="documentFile" type="file" accept="application/pdf,.pdf" required>
-        <p class="hint">For this browser prototype, use a PDF file up to 2 MB. Some Android browsers do not report the PDF file type correctly, so the .pdf filename is also checked.</p>
+        <p class="hint">PDF files up to 20 MB are uploaded to secure online storage.</p>
         <button class="btn blue" type="submit">Publish Document</button>
         <div id="documentAdminStatus" class="hint" role="status"></div>
       </form>
@@ -273,21 +262,8 @@ footer{background:#06143d;color:#dce6ff;padding:28px 22px;text-align:center}foot
 </section>
 </main>
 
-
-<section class="soft" id="edh-audience">
-  <div class="wrap" style="text-align:center">
-    <h2 class="section-title">Follow Excellence Digital Hub</h2>
-    <p class="section-intro">Stay connected with EDH and help our digital community grow.</p>
-    <div class="admin-stats" style="max-width:520px;margin:0 auto 18px">
-      <div class="stat">Website views<strong id="publicViews">—</strong></div>
-      <div class="stat">Followers<strong id="publicFollowers">—</strong></div>
-    </div>
-    <button class="btn blue" type="button" id="followEDH">Follow EDH</button>
-    <p class="hint" id="audienceMessage" role="status" style="margin-top:10px">Connecting to audience counter…</p>
-  </div>
-</section>
-
 <footer><strong>EXCELLENCE DIGITAL HUB</strong><br>Your Digital Partner for Excellence.<br>WhatsApp: 0143757507<br>© <span id="year"></span> Excellence Digital Hub. All rights reserved.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const WHATSAPP_NUMBER = '254143757507';
 document.getElementById('year').textContent = new Date().getFullYear();
@@ -565,293 +541,321 @@ document.getElementById('clearOrders').addEventListener('click', () => {
   }
 });
 renderOrders();
-renderPublicDocuments();
-renderDocumentAdmin();
 
-// Public document library: KSh 30 per download.
-// NOTE: this prototype stores records in this browser only. A shared backend is required for real customers.
+
+const EDH_SUPABASE_URL = 'https://kucoykdpbwyppiadtjsm.supabase.co';
+const EDH_SUPABASE_KEY = 'sb_publishable_SIi2GUflhJz7CUbhbd2_gQ_EJFCbXot';
+const EDH_ADMIN_UID = '0c467c7e-8837-443d-b66c-bdeba9b76132';
+const edhSupabase = window.supabase.createClient(EDH_SUPABASE_URL, EDH_SUPABASE_KEY);
 const DOCUMENT_PRICE = 30;
-const DOCUMENT_PAYMENT_STATUS = 'M-PESA Till number coming soon';
+let edhSession = null;
+let edhDocuments = [];
+let edhPayments = [];
 
-function getMpesaRecipient() {
-  // Public default recipient configured by EDH. Admin may override locally for testing.
-  return (localStorage.getItem('edh_mpesa_recipient') || '0143757507').trim();
+function getMpesaRecipient() { return '0143757507'; }
+function normalizeMpesaPhone(value) { return String(value || '').replace(/[\s-]/g, ''); }
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-function normalizeMpesaPhone(value) {
-  return String(value || '').replace(/[\\s-]/g, '');
+function setDocStatus(message, isError=false) {
+  const el = document.getElementById('documentAdminStatus');
+  if (el) { el.textContent = message; el.style.color = isError ? '#b42318' : ''; }
 }
-function readDocuments() {
-  try { return JSON.parse(localStorage.getItem('edh_public_documents') || '[]'); }
-  catch (e) { return []; }
+function isEdhAdmin() { return !!edhSession && edhSession.user.id === EDH_ADMIN_UID; }
+
+function ensureAdminAuthUI() {
+  const form = document.getElementById('documentAdminForm');
+  if (!form || document.getElementById('edhAuthBox')) return;
+  const box = document.createElement('div');
+  box.id = 'edhAuthBox';
+  box.className = 'payment-box';
+  box.innerHTML = `
+    <h3>Administrator sign in</h3>
+    <p class="hint">Sign in with your EDH administrator account to upload documents and verify payments.</p>
+    <label for="edhAdminEmail">Administrator email</label>
+    <input id="edhAdminEmail" type="email" autocomplete="username" placeholder="Your admin email">
+    <label for="edhAdminPassword">Password</label>
+    <input id="edhAdminPassword" type="password" autocomplete="current-password" placeholder="Your password">
+    <div class="action-row">
+      <button class="btn blue" type="button" id="edhAdminSignIn">Sign in</button>
+      <button class="btn gray" type="button" id="edhAdminSignOut" hidden>Sign out</button>
+    </div>
+    <p id="edhAuthStatus" class="hint" role="status">Not signed in.</p>`;
+  form.parentNode.insertBefore(box, form);
+  form.hidden = true;
+  document.getElementById('edhAdminSignIn').addEventListener('click', async () => {
+    const email = document.getElementById('edhAdminEmail').value.trim();
+    const password = document.getElementById('edhAdminPassword').value;
+    const status = document.getElementById('edhAuthStatus');
+    if (!email || !password) { status.textContent = 'Enter your administrator email and password.'; return; }
+    status.textContent = 'Signing in…';
+    const { data, error } = await edhSupabase.auth.signInWithPassword({ email, password });
+    if (error) { status.textContent = 'Sign-in failed: ' + error.message; return; }
+    edhSession = data.session;
+    await refreshEdhBackend();
+  });
+  document.getElementById('edhAdminSignOut').addEventListener('click', async () => {
+    await edhSupabase.auth.signOut();
+    edhSession = null;
+    await refreshEdhBackend();
+  });
 }
-function saveDocuments(items) {
-  localStorage.setItem('edh_public_documents', JSON.stringify(items));
+function updateAdminAuthUI() {
+  const form = document.getElementById('documentAdminForm');
+  const status = document.getElementById('edhAuthStatus');
+  const signIn = document.getElementById('edhAdminSignIn');
+  const signOut = document.getElementById('edhAdminSignOut');
+  const allowed = isEdhAdmin();
+  if (form) form.hidden = !allowed;
+  if (status) {
+    if (!edhSession) status.textContent = 'Not signed in. Public documents and payment submissions remain available.';
+    else if (allowed) status.textContent = 'Signed in as the EDH administrator. Document management is enabled.';
+    else status.textContent = 'Signed in, but this account is not authorized as the EDH administrator.';
+  }
+  if (signIn) signIn.hidden = !!edhSession;
+  if (signOut) signOut.hidden = !edhSession;
+}
+
+async function refreshEdhBackend() {
+  updateAdminAuthUI();
+  await loadPublicDocuments();
+  if (isEdhAdmin()) await loadAdminDocumentsAndPayments();
+  else {
+    edhPayments = [];
+    renderDocumentAdmin();
+  }
+}
+
+async function loadPublicDocuments() {
+  const host = document.getElementById('publicDocuments');
+  if (host) host.innerHTML = '<p class="hint">Loading documents…</p>';
+  const { data, error } = await edhSupabase.from('edh_documents')
+    .select('id,title,description,price,is_active,created_at')
+    .eq('is_active', true).order('created_at', {ascending:false});
+  if (error) {
+    if (host) host.innerHTML = '<p class="hint">Documents could not be loaded. Please refresh and try again.</p>';
+    console.error('EDH document load error:', error);
+    return;
+  }
+  edhDocuments = data || [];
+  renderPublicDocuments();
+}
+async function loadAdminDocumentsAndPayments() {
+  const [docsResult, paymentsResult] = await Promise.all([
+    edhSupabase.from('edh_documents').select('id,title,description,file_path,price,is_active,created_at').order('created_at',{ascending:false}),
+    edhSupabase.from('edh_payments').select('id,document_id,customer_name,customer_phone,mpesa_code,amount,status,created_at,approved_at').order('created_at',{ascending:false})
+  ]);
+  if (docsResult.error) { setDocStatus('Could not load admin documents: ' + docsResult.error.message, true); }
+  else edhDocuments = docsResult.data || [];
+  if (paymentsResult.error) { setDocStatus('Could not load payment submissions: ' + paymentsResult.error.message, true); }
+  else edhPayments = paymentsResult.data || [];
   renderPublicDocuments();
   renderDocumentAdmin();
+}
+function paymentClaim(paymentId) {
+  try { return JSON.parse(sessionStorage.getItem('edh_payment_' + paymentId) || 'null'); }
+  catch (_) { return null; }
 }
 function renderPublicDocuments() {
   const host = document.getElementById('publicDocuments');
   if (!host) return;
-  const docs = readDocuments().filter(d => d.published !== false);
+  const docs = edhDocuments.filter(d => d.is_active);
   if (!docs.length) {
     host.innerHTML = '<p class="hint">No documents have been posted yet. Please check again later.</p>';
     return;
   }
-  host.innerHTML = docs.map((d, i) => `
-    <article class="document-card">
+  host.innerHTML = docs.map((d) => {
+    const claimKey = 'edh_doc_claim_' + d.id;
+    let claim = null;
+    try { claim = JSON.parse(sessionStorage.getItem(claimKey) || 'null'); } catch (_) {}
+    return `<article class="document-card">
       <h3>${escapeHTML(d.title)}</h3>
       <p>${escapeHTML(d.description)}</p>
       <p><strong>Download price: KSh ${DOCUMENT_PRICE}</strong></p>
-      <button class="btn gray" type="button" data-preview-doc="${i}">Preview PDF</button>
-      <div id="docPreview${i}"></div>
-      <div id="docPayment${i}" class="payment-box">
+      <div class="payment-box">
         <strong>M-PESA Send Money — KSh 30</strong>
-        <p>Send KSh 30 to: <strong>${escapeHTML(getMpesaRecipient() || 'EDH payment number not configured yet')}</strong></p>
-        <p>Open M-PESA → Send Money → enter the number above → send KSh 30. Confirm the recipient name before paying.</p>
-        ${d.approved ? `<button class="btn green" type="button" data-download-doc="${i}">Download PDF</button>` : `
-          <label for="docCustomer${i}">Your name</label>
-          <input id="docCustomer${i}" maxlength="100" placeholder="Enter your name">
-          <label for="docCode${i}">M-PESA transaction code</label>
-          <input id="docCode${i}" maxlength="20" autocomplete="off" placeholder="Enter transaction code">
-          <button class="btn blue" type="button" data-submit-doc-payment="${i}" ${getMpesaRecipient() ? '' : 'disabled'}>Submit Payment Code</button>
-          <p class="hint">Your code will be sent to EDH for manual verification. Download unlocks after confirmation.</p>`}
+        <p>Send KSh 30 to: <strong>${getMpesaRecipient()}</strong></p>
+        <p>Confirm the recipient name before sending money.</p>
+        ${claim ? `<p class="hint">Your payment reference has been submitted. Current status: <strong>${escapeHTML(claim.status || 'Pending verification')}</strong></p>
+          <button class="btn green" type="button" data-download-doc="${d.id}" data-payment-id="${claim.payment_id}">Check payment / Download PDF</button>` : `
+          <label for="docCustomer_${d.id}">Your name</label>
+          <input id="docCustomer_${d.id}" maxlength="100" placeholder="Enter your name">
+          <label for="docPhone_${d.id}">Your phone number</label>
+          <input id="docPhone_${d.id}" maxlength="13" inputmode="tel" placeholder="e.g. 07XXXXXXXX">
+          <label for="docCode_${d.id}">M-PESA transaction code</label>
+          <input id="docCode_${d.id}" maxlength="20" autocomplete="off" placeholder="Enter transaction code">
+          <button class="btn blue" type="button" data-submit-doc-payment="${d.id}">Submit Payment Code</button>
+          <p class="hint">EDH will manually verify the transaction. Download is enabled only after approval.</p>`}
       </div>
-      <p class="hint">${d.approved ? 'Payment confirmed.' : 'Payment confirmation required before download.'}</p>
-    </article>`).join('');
+    </article>`;
+  }).join('');
 }
 function renderDocumentAdmin() {
   const body = document.getElementById('documentAdminBody');
   if (!body) return;
-  const docs = readDocuments();
-  if (!docs.length) {
+  if (!isEdhAdmin()) {
+    body.innerHTML = '<tr><td colspan="4">Sign in with the EDH administrator account to manage documents and verify payments.</td></tr>';
+    return;
+  }
+  if (!edhDocuments.length) {
     body.innerHTML = '<tr><td colspan="4">No documents posted yet.</td></tr>';
     return;
   }
-  body.innerHTML = docs.map((d, i) => `
-    <tr>
-      <td><strong>${escapeHTML(d.title)}</strong><br><span class="hint">${escapeHTML(d.fileName)}</span><br><span class="hint">${d.published === false ? 'Hidden from customers' : 'Visible to customers'}</span></td>
-      <td>${escapeHTML((d.paymentCustomer ? d.paymentCustomer + ' — ' : '') + (d.paymentCode || 'No code submitted'))}</td>
-      <td>${d.approved ? 'Confirmed' : (d.paymentCode ? 'Awaiting verification' : 'Not paid')}</td>
+  body.innerHTML = edhDocuments.map(d => {
+    const payments = edhPayments.filter(p => p.document_id === d.id);
+    const paymentRows = payments.length ? payments.map(p => `
+      <div style="margin:6px 0;padding:8px;background:#f4f7ff;border-radius:8px">
+        <strong>${escapeHTML(p.customer_name)}</strong> — ${escapeHTML(p.customer_phone)}<br>
+        M-PESA: ${escapeHTML(p.mpesa_code)} | KSh ${Number(p.amount).toFixed(0)} | <strong>${escapeHTML(p.status)}</strong>
+        ${p.status === 'pending' ? `<button class="btn green" type="button" data-approve-payment="${p.id}">Approve payment</button>` : ''}
+      </div>`).join('') : '<span class="hint">No payment submissions</span>';
+    return `<tr>
+      <td><strong>${escapeHTML(d.title)}</strong><br><span class="hint">${d.is_active ? 'Visible to customers' : 'Hidden from customers'}</span></td>
+      <td>${paymentRows}</td>
+      <td>${payments.filter(p=>p.status==='approved').length} approved / ${payments.filter(p=>p.status==='pending').length} pending</td>
       <td>
-        ${d.paymentCode && !d.approved ? `<button class="btn green" type="button" data-approve-doc="${i}">Confirm KSh 30</button>` : ''}
-        <button class="btn gray" type="button" data-edit-doc="${i}">Edit details</button>
-        <button class="btn gray" type="button" data-toggle-doc="${i}">${d.published === false ? 'Show to customers' : 'Hide from customers'}</button>
-        <button class="btn gray" type="button" data-delete-doc="${i}">Delete</button>
+        <button class="btn gray" type="button" data-edit-doc="${d.id}">Edit details</button>
+        <button class="btn gray" type="button" data-toggle-doc="${d.id}">${d.is_active ? 'Hide from customers' : 'Show to customers'}</button>
+        <button class="btn gray" type="button" data-delete-doc="${d.id}">Delete</button>
       </td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
 }
 
-document.getElementById('documentAdminForm').addEventListener('submit', function(e) {
+document.getElementById('documentAdminForm').addEventListener('submit', async function(e) {
   e.preventDefault();
+  if (!isEdhAdmin()) { setDocStatus('Please sign in with the EDH administrator account first.', true); return; }
   const title = document.getElementById('documentTitle').value.trim();
   const description = document.getElementById('documentDescription').value.trim();
   const file = document.getElementById('documentFile').files[0];
-  const status = document.getElementById('documentAdminStatus');
-  if (!file) {
-    status.textContent = 'Please tap Choose PDF document and select a file first.';
+  if (!file) { setDocStatus('Please choose a PDF document first.', true); return; }
+  if (!(file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))) {
+    setDocStatus('Please choose a PDF file.', true); return;
+  }
+  if (file.size > 20 * 1024 * 1024) { setDocStatus('Please choose a PDF smaller than 20 MB.', true); return; }
+  setDocStatus('Uploading PDF to secure storage…');
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const filePath = `${crypto.randomUUID()}-${safeName}`;
+  const { error: uploadError } = await edhSupabase.storage.from('edh-documents').upload(filePath, file, {
+    contentType: 'application/pdf', upsert: false
+  });
+  if (uploadError) { setDocStatus('Upload failed: ' + uploadError.message, true); return; }
+  const { error: insertError } = await edhSupabase.from('edh_documents').insert({
+    title, description, file_path: filePath, price: DOCUMENT_PRICE, is_active: true
+  });
+  if (insertError) {
+    await edhSupabase.storage.from('edh-documents').remove([filePath]);
+    setDocStatus('Document record could not be saved: ' + insertError.message, true);
     return;
   }
-  const looksLikePdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-  if (!looksLikePdf) {
-    status.textContent = 'This file does not look like a PDF. Please choose a file whose name ends in .pdf.';
+  setDocStatus('Published successfully. The PDF is stored privately and is now listed for customers.');
+  this.reset();
+  await refreshEdhBackend();
+  document.getElementById('publicDocuments').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+document.getElementById('publicDocuments').addEventListener('click', async function(e) {
+  const submitButton = e.target.closest('[data-submit-doc-payment]');
+  const downloadButton = e.target.closest('[data-download-doc]');
+  if (submitButton) {
+    const docId = submitButton.dataset.submitDocPayment;
+    const customer = document.getElementById('docCustomer_' + docId).value.trim();
+    const phone = normalizeMpesaPhone(document.getElementById('docPhone_' + docId).value);
+    const code = document.getElementById('docCode_' + docId).value.trim().toUpperCase();
+    if (!customer || customer.length > 100 || !phone || !code) { alert('Enter your name, phone number and M-PESA transaction code.'); return; }
+    if (!/^\+?\d{10,13}$/.test(phone)) { alert('Enter a valid phone number (10 to 13 digits).'); return; }
+    if (!/^[A-Z0-9]{8,20}$/.test(code)) { alert('Check the M-PESA transaction code. It should contain 8 to 20 letters or numbers.'); return; }
+    submitButton.disabled = true; submitButton.textContent = 'Submitting…';
+    const { data, error } = await edhSupabase.from('edh_payments').insert({
+      document_id: docId, customer_name: customer, customer_phone: phone,
+      mpesa_code: code, amount: DOCUMENT_PRICE, status: 'pending'
+    }).select('id').single();
+    if (error) {
+      alert('Could not submit payment reference: ' + error.message);
+      submitButton.disabled = false; submitButton.textContent = 'Submit Payment Code';
+      return;
+    }
+    sessionStorage.setItem('edh_doc_claim_' + docId, JSON.stringify({payment_id:data.id,mpesa_code:code,status:'Pending verification'}));
+    alert('Your payment reference has been submitted. EDH must verify the payment manually before download is released.');
+    renderPublicDocuments();
     return;
   }
-  if (file.size > 2 * 1024 * 1024) {
-    status.textContent = 'This browser-only version accepts PDF files up to 2 MB. Larger files need shared online storage.';
-    return;
-  }
-  status.textContent = 'Uploading document… please wait.';
-  const reader = new FileReader();
-  reader.onerror = () => { status.textContent = 'Your browser could not read this file. Please choose the PDF again.'; };
-  reader.onload = () => {
-    const docs = readDocuments();
-    docs.unshift({
-      id: 'DOC-' + Date.now(),
-      title, description, fileName: file.name,
-      data: reader.result, paymentCode: '', paymentCustomer: '', approved: false, published: true,
-      createdAt: new Date().toISOString()
+  if (downloadButton) {
+    const docId = downloadButton.dataset.downloadDoc;
+    const paymentId = downloadButton.dataset.paymentId;
+    let claim = null;
+    try { claim = JSON.parse(sessionStorage.getItem('edh_doc_claim_' + docId) || 'null'); } catch (_) {}
+    if (!claim || String(claim.payment_id) !== String(paymentId)) { alert('Payment reference not found on this device. Submit it again or contact EDH.'); return; }
+    downloadButton.disabled = true; downloadButton.textContent = 'Checking payment…';
+    const { data, error } = await edhSupabase.functions.invoke('edh-download', {
+      body: { payment_id: paymentId, mpesa_code: claim.mpesa_code }
     });
-    try {
-      saveDocuments(docs);
-      status.textContent = 'Published successfully. Check the public Documents section and the Manage Posted Documents table.';
-      e.target.reset();
-      document.getElementById('publicDocuments').scrollIntoView({behavior:'smooth', block:'start'});
-    } catch (err) {
-      status.textContent = 'Could not save this PDF because this browser storage is full. Try a smaller PDF (under 2 MB), or connect Supabase for reliable online storage.';
+    if (error || !data || !data.download_url) {
+      const message = data?.error || error?.message || 'Payment is not yet approved.';
+      alert(message);
+      downloadButton.disabled = false; downloadButton.textContent = 'Check payment / Download PDF';
+      return;
     }
-  };
-  reader.readAsDataURL(file);
-});
-
-document.getElementById('publicDocuments').addEventListener('click', function(e) {
-  const previewIndex = e.target.dataset.previewDoc;
-  const submitIndex = e.target.dataset.submitDocPayment;
-  const downloadIndex = e.target.dataset.downloadDoc;
-  if (previewIndex !== undefined) {
-    const doc = readDocuments()[Number(previewIndex)];
-    if (doc) document.getElementById('docPreview' + previewIndex).innerHTML =
-      `<iframe class="document-preview" title="PDF preview" src="${doc.data}"></iframe>`;
-  }
-  if (submitIndex !== undefined) {
-    const docs = readDocuments();
-    const doc = docs[Number(submitIndex)];
-    const customer = document.getElementById('docCustomer' + submitIndex).value.trim();
-    const code = document.getElementById('docCode' + submitIndex).value.trim().toUpperCase();
-    if (!customer || !code) { alert('Enter your name and M-PESA transaction code.'); return; }
-    doc.paymentCustomer = customer;
-    doc.paymentCode = code;
-    doc.approved = false;
-    saveDocuments(docs);
-    alert('Payment code submitted on this website. EDH will verify the KSh 30 payment before enabling the download.');
-  }
-  if (downloadIndex !== undefined) {
-    const doc = readDocuments()[Number(downloadIndex)];
-    if (doc && doc.approved) {
-      const a = document.createElement('a');
-      a.href = doc.data; a.download = doc.fileName || 'EDH-document.pdf';
-      document.body.appendChild(a); a.click(); a.remove();
-    }
+    window.location.href = data.download_url;
+    downloadButton.disabled = false; downloadButton.textContent = 'Check payment / Download PDF';
   }
 });
 
-document.getElementById('documentAdminBody').addEventListener('click', function(e) {
-  const approveIndex = e.target.dataset.approveDoc;
-  const deleteIndex = e.target.dataset.deleteDoc;
-  const editIndex = e.target.dataset.editDoc;
-  const toggleIndex = e.target.dataset.toggleDoc;
-  const docs = readDocuments();
-  if (approveIndex !== undefined) {
-    const doc = docs[Number(approveIndex)];
-    if (!confirm('Only confirm after checking that KSh 30 was actually received in M-Pesa. Have you verified it?')) return;
-    doc.approved = true;
-    saveDocuments(docs);
+document.getElementById('documentAdminBody').addEventListener('click', async function(e) {
+  if (!isEdhAdmin()) { alert('Administrator sign-in required.'); return; }
+  const approve = e.target.closest('[data-approve-payment]');
+  const edit = e.target.closest('[data-edit-doc]');
+  const toggle = e.target.closest('[data-toggle-doc]');
+  const del = e.target.closest('[data-delete-doc]');
+  if (approve) {
+    const id = approve.dataset.approvePayment;
+    if (!confirm('Approve only after checking that KSh 30 was actually received in M-PESA. Have you verified it?')) return;
+    const { error } = await edhSupabase.from('edh_payments').update({status:'approved',approved_at:new Date().toISOString()}).eq('id',id);
+    if (error) { alert('Could not approve payment: ' + error.message); return; }
+    await loadAdminDocumentsAndPayments();
+    return;
   }
-  if (editIndex !== undefined) {
-    const doc = docs[Number(editIndex)];
+  if (edit) {
+    const doc = edhDocuments.find(d => d.id === edit.dataset.editDoc);
     if (!doc) return;
-    const title = prompt('Update document title:', doc.title);
+    const title = prompt('Update document title:',doc.title);
     if (title === null) return;
-    const description = prompt('Update document description:', doc.description);
+    const description = prompt('Update document description:',doc.description);
     if (description === null) return;
     if (!title.trim() || !description.trim()) { alert('Title and description cannot be empty.'); return; }
-    doc.title = title.trim(); doc.description = description.trim();
-    saveDocuments(docs);
+    const { error } = await edhSupabase.from('edh_documents').update({title:title.trim(),description:description.trim()}).eq('id',doc.id);
+    if (error) alert('Update failed: ' + error.message);
+    else await refreshEdhBackend();
+    return;
   }
-  if (toggleIndex !== undefined) {
-    const doc = docs[Number(toggleIndex)];
+  if (toggle) {
+    const doc = edhDocuments.find(d => d.id === toggle.dataset.toggleDoc);
     if (!doc) return;
-    doc.published = doc.published === false;
-    saveDocuments(docs);
+    const { error } = await edhSupabase.from('edh_documents').update({is_active:!doc.is_active}).eq('id',doc.id);
+    if (error) alert('Could not update visibility: ' + error.message);
+    else await refreshEdhBackend();
+    return;
   }
-  if (deleteIndex !== undefined) {
-    if (!confirm('Delete this posted document and its payment record? This cannot be undone.')) return;
-    docs.splice(Number(deleteIndex), 1);
-    saveDocuments(docs);
-  }
-});
-
-
-
-
-
-// Supabase shared audience counters for Excellence Digital Hub.
-// The anon/publishable key is designed for browser use; database permissions
-// must remain protected by the SQL functions and RLS policies.
-const EDH_SUPABASE_URL = 'https://kucoykdpbwyppiadtjsm.supabase.co';
-const EDH_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1Y295a2RwYnd5cHBpYWR0anNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NDEyNDcsImV4cCI6MjExMjMxNzI0N30.qhT2i8-LvQDW_kwctNhFAdLTv0kDgTef7iVjLliB6rw';
-
-async function edhSupabaseRPC(functionName, payload) {
-  const response = await fetch(EDH_SUPABASE_URL + '/rest/v1/rpc/' + functionName, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'apikey': EDH_SUPABASE_ANON_KEY,
-      'Authorization': 'Bearer ' + EDH_SUPABASE_ANON_KEY
-    },
-    body: JSON.stringify(payload || {})
-  });
-  if (!response.ok) {
-    const detail = await response.text();
-    throw new Error('Supabase request failed (' + response.status + '): ' + detail);
-  }
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
-}
-
-function edhVisitorId() {
-  let id = localStorage.getItem('edh_global_visitor_id');
-  if (!id) {
-    id = (window.crypto && crypto.randomUUID)
-      ? crypto.randomUUID()
-      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-          const r = Math.random() * 16 | 0;
-          return (c === 'x' ? r : (r & 3 | 8)).toString(16);
-        });
-    localStorage.setItem('edh_global_visitor_id', id);
-  }
-  return id;
-}
-
-function edhShowAudienceStats(row) {
-  if (!row) throw new Error('Audience statistics were not returned.');
-  const views = Number(row.views_count || 0).toLocaleString();
-  const followers = Number(row.followers_count || 0).toLocaleString();
-  ['publicViews','adminViews'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = views; });
-  ['publicFollowers','adminFollowers'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = followers; });
-  const connection = document.getElementById('audienceConnection');
-  if (connection) connection.textContent = 'Connected';
-}
-
-async function edhRefreshAudience() {
-  try {
-    const result = await edhSupabaseRPC('edh_get_audience_stats');
-    const row = Array.isArray(result) ? result[0] : result;
-    edhShowAudienceStats(row);
-    const message = document.getElementById('audienceMessage');
-    if (message) message.textContent = 'Audience figures are connected and shared.';
-    return true;
-  } catch (error) {
-    console.error(error);
-    const connection = document.getElementById('audienceConnection');
-    if (connection) connection.textContent = 'Not connected';
-    const message = document.getElementById('audienceMessage');
-    if (message) message.textContent = 'Could not load shared figures. Check the Supabase project URL, key and SQL functions.';
-    return false;
-  }
-}
-
-async function edhRecordPageView() {
-  try {
-    await edhSupabaseRPC('edh_record_view');
-    await edhRefreshAudience();
-  } catch (error) {
-    console.error('EDH view counter:', error);
-    const message = document.getElementById('audienceMessage');
-    if (message) message.textContent = 'Audience counter is not connected yet. Please check the Supabase setup.';
-  }
-}
-
-document.getElementById('followEDH').addEventListener('click', async function() {
-  const button = this;
-  button.disabled = true;
-  try {
-    await edhSupabaseRPC('edh_follow_site', { p_visitor_id: edhVisitorId() });
-    await edhRefreshAudience();
-    const message = document.getElementById('audienceMessage');
-    if (message) message.textContent = 'Thank you for following Excellence Digital Hub!';
-    button.textContent = 'Following ✓';
-  } catch (error) {
-    console.error('EDH follow:', error);
-    const message = document.getElementById('audienceMessage');
-    if (message) message.textContent = 'Unable to follow right now. Please try again later.';
-    button.disabled = false;
+  if (del) {
+    const doc = edhDocuments.find(d => d.id === del.dataset.deleteDoc);
+    if (!doc || !confirm('Delete this document record and its stored PDF? Payment history may remain for audit.')) return;
+    const { error: deleteError } = await edhSupabase.from('edh_documents').delete().eq('id',doc.id);
+    if (deleteError) { alert('Could not delete document: ' + deleteError.message); return; }
+    const { error: storageError } = await edhSupabase.storage.from('edh-documents').remove([doc.file_path]);
+    if (storageError) alert('Document record deleted, but stored file cleanup failed: ' + storageError.message);
+    await refreshEdhBackend();
   }
 });
 
-document.getElementById('refreshAudience').addEventListener('click', edhRefreshAudience);
-
-// Count a page view when this page loads.
-edhRecordPageView();
+ensureAdminAuthUI();
+edhSupabase.auth.getSession().then(async ({data}) => {
+  edhSession = data.session;
+  await refreshEdhBackend();
+});
+edhSupabase.auth.onAuthStateChange((_event, session) => {
+  edhSession = session;
+  setTimeout(() => refreshEdhBackend(), 0);
+});
 
 </script>
 </body></html>
