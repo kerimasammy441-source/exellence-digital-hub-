@@ -931,7 +931,16 @@ async function edhRecordAudienceView() {
   await edhLoadAudience();
 }
 
-document.getElementById('edhFollowButton').addEventListener('click', async function () {
+const EDH_FOLLOWED_KEY = 'edh_followed_status';
+
+const edhFollowButton = document.getElementById('edhFollowButton');
+
+if (localStorage.getItem(EDH_FOLLOWED_KEY) === 'yes') {
+  edhFollowButton.textContent = 'Following ✓';
+  edhFollowButton.disabled = true;
+}
+
+edhFollowButton.addEventListener('click', async function () {
   const button = this;
   button.disabled = true;
 
@@ -945,6 +954,7 @@ document.getElementById('edhFollowButton').addEventListener('click', async funct
     return;
   }
 
+  localStorage.setItem(EDH_FOLLOWED_KEY, 'yes');
   button.textContent = 'Following ✓';
 
   alert('Thank you for following Excellence Digital Hub!');
